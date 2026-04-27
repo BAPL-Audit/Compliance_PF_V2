@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compliance Extractor — PF | ESIC | TDS</title>
+    <meta name="description" content="Extract and analyze PF, ESIC and TDS payment challans with automated delay detection">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Compliance Extractor</h1>
+                    <span class="subtitle">PF · ESIC · TDS Challan Analyzer</span>
+                </div>
+            </div>
+            <div class="header-badge">
+                <span class="badge badge-pf">PF</span>
+                <span class="badge badge-esic">ESIC</span>
+                <span class="badge badge-tds">TDS</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Upload Section -->
+        <section class="upload-section" id="upload-section">
+            <div class="upload-zone" id="upload-zone">
+                <div class="upload-icon">
+                    <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                </div>
+                <h2>Drop PDF Challans Here</h2>
+                <p>or click to browse files</p>
+                <p class="upload-hint">Supports PF Payment · PF ECR · ESIC Payment · TDS Challans</p>
+                <input type="file" id="file-input" multiple accept=".pdf" hidden>
+            </div>
+
+            <!-- File List -->
+            <div class="file-list-container" id="file-list-container" style="display:none;">
+                <div class="file-list-header">
+                    <h3><span class="file-count" id="file-count">0</span> files selected</h3>
+                    <button class="btn btn-outline btn-sm" id="clear-files">Clear All</button>
+                </div>
+                <div class="file-list" id="file-list"></div>
+                <button class="btn btn-primary btn-lg" id="process-btn">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                    Analyze &amp; Generate Excel
+                </button>
+            </div>
+        </section>
+
+        <!-- Processing -->
+        <section class="processing-section" id="processing-section" style="display:none;">
+            <div class="processing-card">
+                <div class="spinner"></div>
+                <h3>Processing PDFs…</h3>
+                <p id="processing-status">Extracting data from challans</p>
+                <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+            </div>
+        </section>
+
+        <!-- Results -->
+        <section class="results-section" id="results-section" style="display:none;">
+            <!-- Stats -->
+            <div class="stats-grid" id="stats-grid"></div>
+
+            <!-- Download -->
+            <div class="download-card" id="download-card">
+                <div class="download-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3>Excel Report Ready</h3>
+                    <p id="output-filename"></p>
+                </div>
+                <a class="btn btn-success btn-lg" id="download-btn" href="#" style="width:auto;margin-top:0;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Download Excel
+                </a>
+            </div>
+
+            <!-- Data Preview -->
+            <div class="preview-tabs" id="preview-tabs"></div>
+            <div class="table-container" id="table-container"></div>
+
+            <!-- Errors -->
+            <div class="errors-card" id="errors-card" style="display:none;">
+                <h4>⚠️ Processing Errors</h4>
+                <div id="errors-list"></div>
+            </div>
+
+            <!-- New Upload -->
+            <div class="text-center" style="margin-top:2.5rem;">
+                <button class="btn btn-outline" id="new-upload-btn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="1 4 1 10 7 10"/>
+                        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                    </svg>
+                    Process More Files
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="app-footer">
+        <p>Compliance Document Extractor &nbsp;·&nbsp; Runs locally &nbsp;·&nbsp; No data leaves your machine</p>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
